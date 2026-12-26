@@ -18,6 +18,8 @@ jobs:
           mkdir -p _site
           cp *.html *.js *.webmanifest _site/
           for f in *.b64; do base64 -d "$f" > "_site/${f%.b64}"; done
+          command -v convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          for i in kinniku sensei; do convert "_site/$i.png" -resize 192x192 "_site/$i-192.png"; convert "_site/$i.png" -resize 512x512 "_site/$i-512.png"; done
           ls -la _site
       - uses: actions/upload-pages-artifact@v3
         with:
