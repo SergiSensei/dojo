@@ -7,9 +7,40 @@
 <meta name="apple-mobile-web-app-title" content="Kinniku">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#111111">
-<link rel="apple-touch-icon" href="kinniku.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://sergisensei.github.io/dojo/kinniku.png">
+<link rel="manifest" href="marc.webmanifest">
 <style>html,body{margin:0;height:100%;background:#111;overflow:hidden}
-iframe{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#111}</style>
+iframe{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#111}
+#av{display:none;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:#c8102e;color:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111;font:700 15px system-ui;padding:10px 12px;align-items:center;gap:10px}
+#av button{font:800 14px system-ui;border:2px solid #111;background:#fff;color:#111;padding:8px 10px}
+#av .x{background:transparent;color:#fff;border:0;font-size:20px;padding:0 4px}</style>
 </head><body>
 <iframe src="https://script.google.com/macros/s/AKfycbzoinpZ683prp8wRcv4f0pHZgo30i1pa_S2LpmVA6gUf760UeMo6XAh_1GBUPCUBfYs/exec" allow="clipboard-write" title="Kinniku"></iframe>
+<div id="av"><span style="flex:1">🔔 Activa los avisos: te recuerdo pesarte por la mañana y apuntar los pasos por la noche.</span><button id="si">ACTIVAR</button><button class="x" id="no" aria-label="Cerrar">×</button></div>
+<script>
+(function(){
+var APP='marc', EXEC='https://script.google.com/macros/s/AKfycbzoinpZ683prp8wRcv4f0pHZgo30i1pa_S2LpmVA6gUf760UeMo6XAh_1GBUPCUBfYs/exec', KEY='BAsliTBZlg3KpxT_Eo4xewFV0mwXMeHvXet2f3xM8d6-XRfzb-oZY1CmVVBIvoV3-A8CK89pMy-nVztviOOT_ew';
+var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!st||!('serviceWorker' in navigator)||!('PushManager' in window)) return;
+function k(){var s=KEY.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function enviar(sub){return fetch(EXEC,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({accion:'suscribir',sub:sub.toJSON()})});}
+var av=document.getElementById('av');
+navigator.serviceWorker.register('sw.js?app='+APP,{scope:'./'+APP}).then(function(reg){
+  return reg.pushManager.getSubscription().then(function(s){
+    if(s){ enviar(s); return; }
+    var hoy=new Date().toDateString(); try{ if(localStorage.getItem('av_no')===hoy) return; }catch(e){}
+    av.style.display='flex';
+    document.getElementById('no').onclick=function(){ av.style.display='none'; try{localStorage.setItem('av_no',hoy);}catch(e){} };
+    document.getElementById('si').onclick=function(){
+      Notification.requestPermission().then(function(p){
+        if(p!=='granted'){ av.style.display='none'; return; }
+        return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k()}).then(function(sub){
+          return enviar(sub).then(function(){ av.innerHTML='<span style="flex:1">✅ ¡Avisos activados! ズドン！</span>'; setTimeout(function(){av.style.display='none';},2500); });
+        });
+      }).catch(function(e){ av.innerHTML='<span style="flex:1">No se han podido activar: '+e.message+'</span>'; });
+    };
+  });
+});
+})();
+</script>
 </body></html>
